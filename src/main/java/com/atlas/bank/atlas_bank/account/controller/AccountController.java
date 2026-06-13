@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.atlas.bank.atlas_bank.account.dto.AccountResponse;
+import com.atlas.bank.atlas_bank.account.dto.CreateAccountRequest;
 import com.atlas.bank.atlas_bank.account.model.Account;
 import com.atlas.bank.atlas_bank.account.service.IAccountService;
 
@@ -22,20 +25,50 @@ public class AccountController {
 	private final IAccountService accountService;
 	
 	@PostMapping
-	public ResponseEntity<Account> createAccount(@RequestBody Account account) {
+	public ResponseEntity<AccountResponse> createAccount(@RequestBody CreateAccountRequest request) {
+		
+		Account account = new Account();
+		account.setAccountNumber(request.getAccountNumber());
+		account.setOwnerName(request.getOwnerName());
+		account.setEmail(request.getEmail());
+		account.setType(request.getType());
+		account.setBalance(request.getBalance());
+		
+		
 		Account createdAccount = accountService.create(account);
-		return ResponseEntity.status(HttpStatus.CREATED).body(createdAccount);
+		return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(createdAccount));
 	}
 	
 	@GetMapping
-	public List<Account> getAllAccounts() {
-		return accountService.findAll();
+	public ResponseEntity<List<AccountResponse>> getAllAccounts() {
+		
+		List<Account> accounts = accountService.findAll();
+		List<AccountResponse> responses = accounts.stream()
+				.map(this::toResponse)
+				.toList();
+		
+		return ResponseEntity.ok(responses);
+	
 	}
 	
 	@GetMapping("/{id}")
-	public ResponseEntity<Account> getAccountById(@PathVariable Long id) {
+	public ResponseEntity<AccountResponse> getAccountById(@PathVariable Long id) {
 		Account account = accountService.findById(id);
-		return ResponseEntity.ok(account);
+		return ResponseEntity.ok(toResponse(account));
+	}
+	
+	private AccountResponse toResponse(Account account) {
+		AccountResponse response = new AccountResponse();
+		response.setId(account.getId());
+		response.setAccountNumber(account.getAccountNumber());
+		response.setOwnerName(account.getOwnerName());
+		response.setEmail(account.getEmail());
+		response.setType(account.getType());
+		response.setBalance(account.getBalance());
+		response.setStatus(account.getStatus());
+		response.setCreatedAt(account.getCreatedAt());
+		
+		return response;
 	}
 	
 	
